@@ -14,9 +14,10 @@ jobs:
     timeout-minutes: 35
     steps:
       - name: Checkout and initialize packages
-        uses: actions/checkout@3d3c42e5aac5ba805da76410c181273ba90b1
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           submodules: recursive
+          persist-credentials: false
       - name: Select Xcode
         run: |
           sudo xcode-select -s /Applications/Xcode_26.3.0.app
@@ -39,7 +40,7 @@ jobs:
           PY
           mv packages/Feather.ipa packages/Feather-Ca-Nhan.ipa
       - name: Upload IPA for personal signing
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: Feather-Ca-Nhan-IPA
           path: packages/Feather-Ca-Nhan.ipa
