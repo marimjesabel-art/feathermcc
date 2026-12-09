@@ -34,16 +34,18 @@ struct SettingsView: View {
 	}
 
     
-	private let _donationsUrl = "https://github.com/sponsors/claration"
+	private let _certificateStoreURL = URL(string: "https://muachungchi.com")!
 	private let _githubUrl = "https://github.com/claration/Feather"
     
 	// MARK: Body
 	var body: some View {
 		NBNavigationView(.localized("Settings")) {
 			Form {
-				#if !NIGHTLY && !DEBUG
-					SettingsDonationCellView(site: _donationsUrl)
-				#endif
+				Section {
+					Link(destination: _certificateStoreURL) {
+						Label("Mua chứng chỉ", systemImage: "cart")
+					}
+				}
                 
 				_feedback()
                 
