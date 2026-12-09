@@ -1,0 +1,46 @@
+name: Feather Cá Nhân IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feather-ca-nhan]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - name: Checkout and initialize packages
+        uses: actions/checkout@3d3c42e5aac5ba805da76410c181273ba90b1
+        with:
+          submodules: recursive
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.3.0.app
+          xcodebuild -version
+      - name: Build iOS IPA
+        run: make iphoneos
+      - name: Verify app identity and stage artifact
+        run: |
+          python3 - <<'PY'
+          import plistlib
+          import zipfile
+
+          with zipfile.ZipFile("packages/Feather.ipa") as ipa:
+              assert ipa.testzip() is None, "Damaged IPA archive"
+              folder = "Payload/Feather.app/"
+              app = plistlib.loads(ipa.read(folder + "Info.plist"))
+              assert app["CFBundleDisplayName"] == "Feather Cá Nhân", app
+              assert app["CFBundleIdentifier"] == "com.marimjesabel.feather.personal", app
+              assert folder + app["CFBundleExecutable"] in ipa.namelist()
+          PY
+          mv packages/Feather.ipa packages/Feather-Ca-Nhan.ipa
+      - name: Upload IPA for personal signing
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Feather-Ca-Nhan-IPA
+          path: packages/Feather-Ca-Nhan.ipa
+          if-no-files-found: error
